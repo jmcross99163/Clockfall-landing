@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clockfall</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #e8c96a;
+    --gold-dim: #a8893a;
+    --teal: #4ecdc4;
+    --bg: #080610;
+    --txt: #e8e0f8;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: 'IM Fell English', Georgia, serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .bg-base {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, #1a0f2e 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 0%, #0d0820 0%, transparent 60%),
+      #080610;
+    z-index: 0;
+  }
+
+  .bg-gears {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.04;
+    background-image:
+      radial-gradient(circle at 15% 20%, #e8c96a 1px, transparent 1px),
+      radial-gradient(circle at 85% 75%, #e8c96a 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, #4ecdc4 0.5px, transparent 0.5px);
+    background-size: 80px 80px, 60px 60px, 40px 40px;
+  }
+
+  .light-shaft {
+    position: fixed;
+    top: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 80vh;
+    background: linear-gradient(180deg,
+      rgba(232, 201, 106, 0.06) 0%,
+      rgba(232, 201, 106, 0.02) 40%,
+      transparent 100%
+    );
+    clip-path: polygon(35% 0%, 65% 0%, 75% 100%, 25% 100%);
+    z-index: 1;
+    animation: shaftPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes shaftPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+
+  @keyframes drift {
+    0%   { transform: translateY(100vh) translateX(0px); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(var(--drift-x)); opacity: 0; }
+  }
+
+  .stage {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    animation: stageReveal 2.4s ease-out forwards;
+  }
+
+  @keyframes stageReveal {
+    0%   { opacity: 0; transform: translateY(24px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .gear-icon {
+    font-size: 2.2rem;
+    color: var(--gold);
+    margin-bottom: 1.4rem;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(232, 201, 106, 0.5));
+    animation: spinIn 1.2s ease-out 0.3s both;
+  }
+
+  @keyframes spinIn {
+    0%   { opacity: 0; transform: rotate(-180deg) scale(0.5); }
+    100% { opacity: 1; transform: rotate(0deg) scale(1); }
+  }
+
+  .title {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 10vw, 6.5rem);
+    letter-spacing: 0.06em;
+    line-height: 1;
+    background: linear-gradient(135deg, #f5dfa0 0%, #e8c96a 40%, #c8a040 70%, #f5dfa0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(232, 201, 106, 0.25));
+    animation: fadeUp 1.2s ease-out 0.6s both;
+    margin-bottom: 0.6rem;
+  }
+
+  @keyframes fadeUp {
+    0%   { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 1.4rem 0 1.6rem;
+    animation: fadeUp 1s ease-out 1s both;
+  }
+
+  .divider-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+
+  .divider-gem {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(232, 201, 106, 0.6);
+  }
+
+  .tagline {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1rem, 3vw, 1.35rem);
+    color: #c8b878;
+    letter-spacing: 0.04em;
+    line-height: 1.7;
+    max-width: 480px;
+    animation: fadeUp 1s ease-out 1.2s both;
+    margin-bottom: 2.8rem;
+  }
+
+  .coming-soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(78, 205, 196, 0.3);
+    border-radius: 999px;
+    padding: 0.55rem 1.4rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgba(78, 205, 196, 0.06);
+    animation: fadeUp 1s ease-out 1.6s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .coming-soon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(78,205,196,0.08), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 3s ease-in-out 2.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--teal);
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 100% 100% at 50% 50%, transparent 40%, rgba(4, 3, 10, 0.7) 100%);
+    z-index: 3;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-base"></div>
+<div class="bg-gears"></div>
+<div class="light-shaft"></div>
+<div class="vignette"></div>
+<div class="particles" id="particles"></div>
+
+<main class="stage">
+  <span class="gear-icon">⚙</span>
+  <h1 class="title">Clockfall</h1>
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-gem"></div>
+    <div class="divider-line"></div>
+  </div>
+  <p class="tagline">A steampunk dungeon descent into the Kingdom below.<br>Wind your key. Choose your path. Don't stop the clock.</p>
+  <div class="coming-soon">
+    <span class="pulse-dot"></span>
+    Something is being wound up
+  </div>
+</main>
+
+<script>
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() < 0.3 ? 3 : Math.random() < 0.6 ? 2 : 1;
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      bottom: -4px;
+      width: ${size}px;
+      height: ${size}px;
+      --drift-x: ${(Math.random() - 0.5) * 80}px;
+      animation-delay: ${Math.random() * 18}s;
+      animation-duration: ${12 + Math.random() * 16}s;
+    `;
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>
